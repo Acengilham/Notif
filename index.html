@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembaca Notifikasi dengan Voice</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e, #311b92);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        h1 i {
+            color: #7e57c2;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        
+        .status-box {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .status-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #bb86fc;
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .status-active {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+        
+        .status-inactive {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            min-width: 180px;
+        }
+        
+        .btn-primary {
+            background-color: #7e57c2;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #673ab7;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(126, 87, 194, 0.4);
+        }
+        
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        .notifications-container {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .notifications-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #bb86fc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .notification-list {
+            list-style-type: none;
+        }
+        
+        .notification-item {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #7e57c2;
+            transition: all 0.3s ease;
+        }
+        
+        .notification-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .notification-app {
+            font-weight: bold;
+            color: #bb86fc;
+        }
+        
+        .notification-time {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+        
+        .notification-content {
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+        
+        .notification-voice {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            color: #4caf50;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .settings {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .settings-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #bb86fc;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .setting-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .slider {
+            width: 50px;
+            height: 24px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .slider input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider-toggle {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            border-radius: 24px;
+            transition: .4s;
+        }
+        
+        .slider-toggle:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            border-radius: 50%;
+            transition: .4s;
+        }
+        
+        input:checked + .slider-toggle {
+            background-color: #7e57c2;
+        }
+        
+        input:checked + .slider-toggle:before {
+            transform: translateX(26px);
+        }
+        
+        select {
+            background-color: rgba(0, 0, 0, 0.3);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .btn {
+                min-width: 100%;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-bell"></i> Pembaca Notifikasi</h1>
+            <p class="subtitle">Aplikasi ini akan membaca notifikasi masuk dengan voice (suara)</p>
+            
+            <div class="status-box">
+                <div class="status-title">Status Aplikasi</div>
+                <div id="statusIndicator" class="status-indicator status-inactive">
+                    <i class="fas fa-circle"></i>
+                    <span>Menunggu Izin Notifikasi</span>
+                </div>
+                <p id="statusMessage">Silakan klik tombol "Minta Izin Notifikasi" untuk memulai</p>
+            </div>
+        </header>
+        
+        <div class="controls">
+            <button id="requestPermissionBtn" class="btn btn-primary">
+                <i class="fas fa-bell"></i> Minta Izin Notifikasi
+            </button>
+            <button id="testNotificationBtn" class="btn btn-secondary" disabled>
+                <i class="fas fa-play"></i> Uji Notifikasi
+            </button>
+            <button id="clearNotificationsBtn" class="btn btn-secondary">
+                <i class="fas fa-trash"></i> Hapus Notifikasi
+            </button>
+        </div>
+        
+        <div class="notifications-container">
+            <div class="notifications-title">
+                <span>Notifikasi Terbaru</span>
+                <span id="notificationCount">0 notifikasi</span>
+            </div>
+            
+            <ul id="notificationList" class="notification-list">
+                <li class="empty-state">
+                    <i class="fas fa-bell-slash"></i>
+                    <p>Belum ada notifikasi yang diterima</p>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="settings">
+            <div class="settings-title">Pengaturan Voice</div>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <i class="fas fa-volume-up"></i>
+                    <span>Aktifkan Pembacaan Otomatis</span>
+                </div>
+                <label class="slider">
+                    <input type="checkbox" id="autoReadToggle" checked>
+                    <span class="slider-toggle"></span>
+                </label>
+            </div>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <i class="fas fa-user"></i>
+                    <span>Suara (Voice)</span>
+                </div>
+                <select id="voiceSelect">
+                    <option value="">Pilih suara...</option>
+                </select>
+            </div>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Kecepatan Bicara</span>
+                </div>
+                <select id="rateSelect">
+                    <option value="0.5">Lambat</option>
+                    <option value="1" selected>Normal</option>
+                    <option value="1.5">Cepat</option>
+                </select>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Website Pembaca Notifikasi dengan Voice - Untuk WebView APK</p>
+            <p>© 2023 - Aplikasi ini memerlukan izin notifikasi untuk berfungsi dengan baik</p>
+        </footer>
+    </div>
+
+    <script>
+        // Deklarasi variabel global
+        let permissionGranted = false;
+        let notifications = [];
+        let speechSynthesis = window.speechSynthesis;
+        let voices = [];
+        let selectedVoice = null;
+        let autoReadEnabled = true;
+        
+        // DOM Elements
+        const requestPermissionBtn = document.getElementById('requestPermissionBtn');
+        const testNotificationBtn = document.getElementById('testNotificationBtn');
+        const clearNotificationsBtn = document.getElementById('clearNotificationsBtn');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusMessage = document.getElementById('statusMessage');
+        const notificationList = document.getElementById('notificationList');
+        const notificationCount = document.getElementById('notificationCount');
+        const voiceSelect = document.getElementById('voiceSelect');
+        const rateSelect = document.getElementById('rateSelect');
+        const autoReadToggle = document.getElementById('autoReadToggle');
+        
+        // Fungsi untuk memuat daftar suara yang tersedia
+        function loadVoices() {
+            voices = speechSynthesis.getVoices();
+            voiceSelect.innerHTML = '<option value="">Pilih suara...</option>';
+            
+            // Filter untuk mendapatkan suara dalam bahasa Indonesia jika tersedia
+            const indonesianVoices = voices.filter(voice => 
+                voice.lang.startsWith('id') || 
+                voice.lang.startsWith('ms') || 
+                voice.name.toLowerCase().includes('indonesia')
+            );
+            
+            // Tambahkan suara bahasa Indonesia terlebih dahulu
+            indonesianVoices.forEach(voice => {
+                const option = document.createElement('option');
+                option.value = voice.name;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                voiceSelect.appendChild(option);
+            });
+            
+            // Tambahkan suara lainnya
+            voices.forEach(voice => {
+                if (!indonesianVoices.includes(voice)) {
+                    const option = document.createElement('option');
+                    option.value = voice.name;
+                    option.textContent = `${voice.name} (${voice.lang})`;
+                    voiceSelect.appendChild(option);
+                }
+            });
+            
+            // Setel suara default jika ada suara bahasa Indonesia
+            if (indonesianVoices.length > 0) {
+                voiceSelect.value = indonesianVoices[0].name;
+                selectedVoice = indonesianVoices[0];
+            } else if (voices.length > 0) {
+                // Jika tidak ada suara bahasa Indonesia, gunakan suara pertama yang tersedia
+                voiceSelect.value = voices[0].name;
+                selectedVoice = voices[0];
+            }
+        }
+        
+        // Event listener untuk perubahan daftar suara
+        speechSynthesis.onvoiceschanged = loadVoices;
+        
+        // Fungsi untuk membaca teks dengan voice
+        function readText(text) {
+            if (!speechSynthesis || !selectedVoice) return;
+            
+            // Hentikan pembacaan yang sedang berlangsung
+            speechSynthesis.cancel();
+            
+            // Buat objek SpeechSynthesisUtterance
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.voice = selectedVoice;
+            utterance.rate = parseFloat(rateSelect.value);
+            utterance.lang = selectedVoice.lang || 'id-ID';
+            
+            // Mulai pembacaan
+            speechSynthesis.speak(utterance);
+        }
+        
+        // Fungsi untuk meminta izin notifikasi
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                updateStatus('Browser tidak mendukung notifikasi', false);
+                return;
+            }
+            
+            if (Notification.permission === 'granted') {
+                updateStatus('Izin notifikasi sudah diberikan', true);
+                return;
+            }
+            
+            if (Notification.permission !== 'denied') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        updateStatus('Izin notifikasi diberikan!', true);
+                    } else {
+                        updateStatus('Izin notifikasi ditolak', false);
+                    }
+                });
+            } else {
+                updateStatus('Izin notifikasi sebelumnya ditolak. Buka pengaturan browser untuk mengubahnya.', false);
+            }
+        }
+        
+        // Fungsi untuk memperbarui status
+        function updateStatus(message, isActive) {
+            statusMessage.textContent = message;
+            
+            if (isActive) {
+                statusIndicator.className = 'status-indicator status-active';
+                statusIndicator.innerHTML = '<i class="fas fa-circle"></i><span>Aktif - Mendengarkan notifikasi</span>';
+                permissionGranted = true;
+                testNotificationBtn.disabled = false;
+            } else {
+                statusIndicator.className = 'status-indicator status-inactive';
+                statusIndicator.innerHTML = '<i class="fas fa-circle"></i><span>Nonaktif</span>';
+                permissionGranted = false;
+                testNotificationBtn.disabled = true;
+            }
+        }
+        
+        // Fungsi untuk membuat notifikasi test
+        function createTestNotification() {
+            if (!permissionGranted) {
+                alert('Harap berikan izin notifikasi terlebih dahulu');
+                return;
+            }
+            
+            const testNotification = {
+                id: Date.now(),
+                title: 'Aplikasi Pembaca Notifikasi',
+                body: 'Ini adalah notifikasi percobaan. Aplikasi ini berfungsi dengan baik!',
+                timestamp: new Date(),
+                read: false
+            };
+            
+            // Tampilkan notifikasi browser jika didukung
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(testNotification.title, {
+                    body: testNotification.body,
+                    icon: 'https://cdn-icons-png.flaticon.com/512/733/733585.png'
+                });
+            }
+            
+            // Simulasi menerima notifikasi
+            receiveNotification(testNotification);
+        }
+        
+        // Fungsi untuk menerima notifikasi
+        function receiveNotification(notification) {
+            // Tambahkan timestamp jika belum ada
+            if (!notification.timestamp) {
+                notification.timestamp = new Date();
+            }
+            
+            // Tambahkan notifikasi ke daftar
+            notifications.unshift(notification);
+            
+            // Perbarui tampilan
+            updateNotificationList();
+            
+            // Baca notifikasi jika auto-read diaktifkan
+            if (autoReadEnabled && permissionGranted) {
+                const textToRead = `Notifikasi dari ${notification.title}. ${notification.body}`;
+                readText(textToRead);
+                
+                // Tandai notifikasi sebagai sudah dibaca
+                notification.read = true;
+                
+                // Perbarui tampilan untuk menunjukkan notifikasi telah dibaca
+                updateNotificationList();
+            }
+        }
+        
+        // Fungsi untuk memperbarui daftar notifikasi
+        function updateNotificationList() {
+            // Perbarui jumlah notifikasi
+            notificationCount.textContent = `${notifications.length} notifikasi`;
+            
+            // Kosongkan daftar
+            notificationList.innerHTML = '';
+            
+            // Jika tidak ada notifikasi, tampilkan pesan kosong
+            if (notifications.length === 0) {
+                notificationList.innerHTML = `
+                    <li class="empty-state">
+                        <i class="fas fa-bell-slash"></i>
+                        <p>Belum ada notifikasi yang diterima</p>
+                    </li>
+                `;
+                return;
+            }
+            
+            // Tambahkan setiap notifikasi ke daftar
+            notifications.forEach(notification => {
+                const timeAgo = getTimeAgo(notification.timestamp);
+                
+                const notificationItem = document.createElement('li');
+                notificationItem.className = 'notification-item';
+                notificationItem.innerHTML = `
+                    <div class="notification-header">
+                        <div class="notification-app">${notification.title}</div>
+                        <div class="notification-time">${timeAgo}</div>
+                    </div>
+                    <div class="notification-content">${notification.body}</div>
+                    ${notification.read ? '<div class="notification-voice"><i class="fas fa-volume-up"></i> Sudah dibaca dengan voice</div>' : ''}
+                `;
+                
+                notificationList.appendChild(notificationItem);
+            });
+        }
+        
+        // Fungsi untuk menghitung waktu yang lalu
+        function getTimeAgo(timestamp) {
+            const now = new Date();
+            const date = new Date(timestamp);
+            const diffInSeconds = Math.floor((now - date) / 1000);
+            
+            if (diffInSeconds < 60) return 'Baru saja';
+            if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} menit yang lalu`;
+            if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} jam yang lalu`;
+            return `${Math.floor(diffInSeconds / 86400)} hari yang lalu`;
+        }
+        
+        // Fungsi untuk menghapus semua notifikasi
+        function clearAllNotifications() {
+            if (notifications.length === 0) return;
+            
+            if (confirm('Apakah Anda yakin ingin menghapus semua notifikasi?')) {
+                notifications = [];
+                updateNotificationList();
+            }
+        }
+        
+        // Inisialisasi aplikasi
+        function initApp() {
+            // Cek status izin notifikasi saat halaman dimuat
+            if ('Notification' in window) {
+                if (Notification.permission === 'granted') {
+                    updateStatus('Izin notifikasi sudah diberikan', true);
+                } else if (Notification.permission === 'denied') {
+                    updateStatus('Izin notifikasi ditolak. Buka pengaturan browser untuk mengubahnya.', false);
+                }
+            } else {
+                updateStatus('Browser tidak mendukung notifikasi', false);
+            }
+            
+            // Load voices
+            loadVoices();
+            
+            // Setup event listeners
+            requestPermissionBtn.addEventListener('click', requestNotificationPermission);
+            testNotificationBtn.addEventListener('click', createTestNotification);
+            clearNotificationsBtn.addEventListener('click', clearAllNotifications);
+            
+            voiceSelect.addEventListener('change', function() {
+                const voiceName = this.value;
+                selectedVoice = voices.find(voice => voice.name === voiceName);
+            });
+            
+            autoReadToggle.addEventListener('change', function() {
+                autoReadEnabled = this.checked;
+            });
+            
+            // Simulasikan notifikasi awal untuk demo
+            setTimeout(() => {
+                if (notifications.length === 0 && permissionGranted) {
+                    receiveNotification({
+                        id: 1,
+                        title: 'Selamat Datang',
+                        body: 'Aplikasi Pembaca Notifikasi siap digunakan. Setiap notifikasi yang masuk akan dibaca dengan suara.',
+                        timestamp: new Date(Date.now() - 60000), // 1 menit yang lalu
+                        read: true
+                    });
+                }
+            }, 1000);
+        }
+        
+        // Mulai aplikasi ketika halaman dimuat
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
